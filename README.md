@@ -10,6 +10,20 @@ browse, search and filter movies, sign up, log in, and add, edit or delete movie
 | (root) | The API: Node.js, Express, MySQL, JWT, Swagger |
 | `frontend/` | The web app: Angular 22, Angular Material, RxJS, Vitest |
 
+## Screenshots
+
+The Angular app's movie list, with search and filters. (Posters are shown as placeholders here.)
+
+![Movie list with search and filters](docs/screenshots/movie-list.png)
+
+| Movie details | Log in |
+| --- | --- |
+| ![Movie details page](docs/screenshots/movie-details.png) | ![Log-in page](docs/screenshots/login.png) |
+
+The API's Swagger docs at `/api-docs`:
+
+![Swagger API documentation](docs/screenshots/swagger.png)
+
 ## Features
 
 - Create, read, update, and delete movies.
