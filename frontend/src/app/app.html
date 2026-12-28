@@ -1,0 +1,31 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<mat-toolbar class="toolbar" role="banner">
+  <a class="brand" routerLink="/movies">
+    <mat-icon aria-hidden="true">movie</mat-icon>
+    <span>Movies</span>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <a mat-button routerLink="/movies" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      >All movies</a
+    >
+    @if (auth.isLoggedIn()) {
+      <a mat-button routerLink="/movies/new" routerLinkActive="active">Add movie</a>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  @if (auth.currentUser(); as user) {
+    <span class="greeting">Hi, {{ user.name }}</span>
+    <button mat-stroked-button type="button" (click)="auth.logout()">Log out</button>
+  } @else {
+    <a mat-button routerLink="/login">Log in</a>
+    <a mat-flat-button routerLink="/register">Sign up</a>
+  }
+</mat-toolbar>
+
+<main id="main">
+  <router-outlet />
+</main>

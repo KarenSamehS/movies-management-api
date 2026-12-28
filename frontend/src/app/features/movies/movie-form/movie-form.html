@@ -1,0 +1,94 @@
+<a mat-button [routerLink]="isEdit() ? ['/movies', id()] : ['/movies']" class="back">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  Cancel
+</a>
+
+<h1 class="page-title" tabindex="-1">{{ isEdit() ? 'Edit movie' : 'Add a movie' }}</h1>
+
+@if (loading()) {
+  <div class="center">
+    <mat-spinner diameter="48" aria-label="Loading movie" />
+  </div>
+} @else if (loadError(); as message) {
+  <div class="error-box" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ message }}</span>
+  </div>
+} @else {
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <p class="required-note">Fields marked * are required.</p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" required [maxlength]="limits.name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required.</mat-error>
+      } @else if (form.controls.name.hasError('blank')) {
+        <mat-error>Name cannot be only spaces.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Year</mat-label>
+        <input matInput type="number" formControlName="year" required min="1" [max]="currentYear" inputmode="numeric" />
+        @if (form.controls.year.hasError('required')) {
+          <mat-error>Year is required.</mat-error>
+        } @else if (form.controls.year.hasError('integer')) {
+          <mat-error>Year must be a whole number.</mat-error>
+        } @else if (form.controls.year.hasError('min')) {
+          <mat-error>Year must be a positive number.</mat-error>
+        } @else if (form.controls.year.hasError('future')) {
+          <mat-error>Year cannot be after {{ currentYear }}.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <input
+          matInput
+          formControlName="category"
+          required
+          [maxlength]="limits.category"
+          [matAutocomplete]="categoryList"
+        />
+        <mat-autocomplete #categoryList="matAutocomplete">
+          @for (category of categorySuggestions(); track category) {
+            <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>For example Drama, Sci-Fi, Comedy</mat-hint>
+        @if (form.controls.category.hasError('required')) {
+          <mat-error>Category is required.</mat-error>
+        } @else if (form.controls.category.hasError('blank')) {
+          <mat-error>Category cannot be only spaces.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Poster image URL</mat-label>
+      <input matInput type="url" formControlName="image_url" [maxlength]="limits.imageUrl" />
+      <mat-hint>Optional. A link to an image, e.g. https://…/poster.jpg</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="5"></textarea>
+      <mat-hint>Optional</mat-hint>
+    </mat-form-field>
+
+    @if (saveError(); as message) {
+      <div class="error-box" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add movie' }}
+      </button>
+    </div>
+  </form>
+}

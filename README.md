@@ -2,6 +2,14 @@
 
 A RESTful API built with Node.js, Express.js, and MySQL for managing movie records.
 
+This repo also contains an Angular front end for the API in [`frontend/`](frontend/README.md):
+browse, search and filter movies, sign up, log in, and add, edit or delete movies.
+
+| Folder | What it is |
+|---|---|
+| (root) | The API: Node.js, Express, MySQL, JWT, Swagger |
+| `frontend/` | The web app: Angular 22, Angular Material, RxJS, Vitest |
+
 ## Features
 
 - Create, read, update, and delete movies.
@@ -184,6 +192,16 @@ The database schema diagram is available in `database-schema.png`.
 5. Open Swagger documentation:
 
    `http://localhost:3000/api-docs`
+
+6. (Optional) Start the Angular front end in a second terminal:
+
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
+
+   Then open `http://localhost:4200`. See [`frontend/README.md`](frontend/README.md).
 
 ### Available Scripts
 

@@ -1,0 +1,25 @@
+.auth-card {
+  max-width: 420px;
+  margin: 24px auto;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note {
+  margin: 0 0 16px;
+}
+
+.field-error {
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+  margin: -4px 0 8px 16px;
+}
+
+.switch {
+  margin-top: 16px;
+}

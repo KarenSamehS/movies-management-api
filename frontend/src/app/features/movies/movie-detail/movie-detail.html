@@ -1,0 +1,61 @@
+<a mat-button routerLink="/movies" class="back">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  Back to all movies
+</a>
+
+@let current = state();
+
+@switch (current.status) {
+  @case ('loading') {
+    <div class="center">
+      <mat-spinner diameter="48" aria-label="Loading movie" />
+    </div>
+  }
+  @case ('error') {
+    <h1 class="page-title" tabindex="-1">{{ current.notFound ? 'Movie not found' : 'Something went wrong' }}</h1>
+    <div class="error-box" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ current.error }}</span>
+    </div>
+  }
+  @case ('loaded') {
+    @let movie = current.movie;
+    <article class="detail">
+      @if (movie.image_url) {
+        <img class="poster" [src]="movie.image_url" [alt]="'Poster of ' + movie.name" />
+      } @else {
+        <div class="poster poster-placeholder" aria-hidden="true"><mat-icon>movie</mat-icon></div>
+      }
+
+      <div class="info">
+        <h1 class="page-title" tabindex="-1">{{ movie.name }}</h1>
+
+        <mat-chip-set aria-label="Movie facts">
+          <mat-chip>{{ movie.year }}</mat-chip>
+          <mat-chip>{{ movie.category }}</mat-chip>
+        </mat-chip-set>
+
+        <p class="description">{{ movie.description || 'No description yet.' }}</p>
+
+        @if (auth.isLoggedIn()) {
+          <div class="actions">
+            <a mat-flat-button [routerLink]="['/movies', movie.id, 'edit']">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+              Edit
+            </a>
+            <button mat-stroked-button type="button" class="delete" [disabled]="deleting()" (click)="deleteMovie(movie)">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+              {{ deleting() ? 'Deleting…' : 'Delete' }}
+            </button>
+          </div>
+        } @else {
+          <p class="hint"><a routerLink="/login">Log in</a> to edit or delete this movie.</p>
+        }
+
+        @if (deleteError(); as message) {
+          <div class="error-box" role="alert">{{ message }}</div>
+        }
+      </div>
+    </article>
+  }
+}

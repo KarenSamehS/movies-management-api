@@ -1,0 +1,77 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+
+  mat-form-field {
+    width: 180px;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 240px;
+  }
+}
+
+.result-count {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 12px;
+  min-height: 1.5em;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+
+  img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+
+    // Make the whole card clickable while keeping a single link for screen readers.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+.poster-placeholder {
+  aspect-ratio: 2 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  border-radius: 12px 12px 0 0;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.empty {
+  padding: 32px 0;
+  text-align: center;
+}

@@ -1,0 +1,59 @@
+.back {
+  margin-bottom: 16px;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.poster-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+  }
+}
+
+.description {
+  font: var(--mat-sys-body-large);
+  margin: 16px 0 24px;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.delete {
+  color: var(--mat-sys-error);
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 640px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+
+  .poster {
+    max-width: 240px;
+  }
+}
