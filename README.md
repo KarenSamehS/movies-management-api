@@ -5,6 +5,8 @@ A RESTful API built with Node.js, Express.js, and MySQL for managing movie recor
 ## Features
 
 - Create, read, update, and delete movies.
+- User sign-up and login with hashed passwords (bcrypt) and JWT.
+- Creating, updating and deleting movies requires a valid JWT.
 - Search movies by name.
 - Filter movies by year and category.
 - Request logging middleware.
@@ -17,6 +19,8 @@ A RESTful API built with Node.js, Express.js, and MySQL for managing movie recor
 - Express.js
 - MySQL
 - mysql2
+- bcryptjs
+- jsonwebtoken
 - dotenv
 - swagger-jsdoc
 - swagger-ui-express
@@ -26,13 +30,13 @@ A RESTful API built with Node.js, Express.js, and MySQL for managing movie recor
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/KarenSamehS/movies-management-app.git
+   git clone https://github.com/KarenSamehS/movies-management-api.git
    ```
 
 2. Navigate to the project directory:
 
    ```bash
-   cd movies-management
+   cd movies-management-api
    ```
 
 3. Install dependencies:
@@ -43,27 +47,22 @@ A RESTful API built with Node.js, Express.js, and MySQL for managing movie recor
 
 ## Database Setup
 
-1. Open MySQL Workbench.
-2. Create the database:
+The tables are in `database/schema.sql` (`movies` and `users`).
+`database/seed.sql` adds some sample movies.
 
-   ```sql
-   CREATE DATABASE movies_management;
-   ```
+**Option A: MySQL Workbench.** Run `database/schema.sql`, then (optional) `database/seed.sql`.
 
-3. Create the movies table:
+**Option B: Docker.** This starts MySQL 8.4 on port 3307 and runs both files automatically
+the first time:
 
-   ```sql
-   USE movies_management;
+```bash
+docker run -d --name movies-mysql -p 3307:3306 \
+  -e MYSQL_ROOT_PASSWORD=your_mysql_password \
+  -v "$(pwd)/database:/docker-entrypoint-initdb.d:ro" \
+  mysql:8.4
+```
 
-   CREATE TABLE movies (
-       id INT AUTO_INCREMENT PRIMARY KEY,
-       name VARCHAR(255) NOT NULL,
-       image_url VARCHAR(500),
-       description TEXT,
-       year INT NOT NULL,
-       category VARCHAR(100) NOT NULL
-   );
-   ```
+Then use `DB_PORT=3307` in your `.env`.
 
 ## Environment Variables
 
@@ -75,9 +74,12 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=movies_management
 DB_PORT=3306
+JWT_SECRET=change_me_to_a_long_random_string
+JWT_EXPIRES_IN=1h
 ```
 
-Replace `your_mysql_password` with your own MySQL password.
+You can copy `.env.example`. Replace `your_mysql_password` with your own MySQL password,
+and set `JWT_SECRET` to a long random string (the server will not start without it).
 
 **Note:** Never commit your `.env` file to GitHub.
 
@@ -85,13 +87,47 @@ Replace `your_mysql_password` with your own MySQL password.
 
 Base URL: `http://localhost:3000`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/movies` | Retrieve all movies |
-| GET | `/api/movies/:id` | Retrieve a movie by ID |
-| POST | `/api/movies` | Create a new movie |
-| PUT | `/api/movies/:id` | Update a movie |
-| DELETE | `/api/movies/:id` | Delete a movie |
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| POST | `/api/auth/register` | Create an account, returns a JWT | No |
+| POST | `/api/auth/login` | Log in, returns a JWT | No |
+| GET | `/api/movies` | Retrieve all movies | No |
+| GET | `/api/movies/:id` | Retrieve a movie by ID | No |
+| POST | `/api/movies` | Create a new movie | Yes |
+| PUT | `/api/movies/:id` | Update a movie | Yes |
+| DELETE | `/api/movies/:id` | Delete a movie | Yes |
+
+### Authentication
+
+Register or log in to get a token:
+
+**POST** `/api/auth/register`
+
+```json
+{
+    "name": "Karen",
+    "email": "karen@example.com",
+    "password": "at-least-8-characters"
+}
+```
+
+Both endpoints return:
+
+```json
+{
+    "token": "<JWT>",
+    "user": { "id": 1, "name": "Karen", "email": "karen@example.com" }
+}
+```
+
+Send the token on protected requests:
+
+```
+Authorization: Bearer <JWT>
+```
+
+Passwords are stored as bcrypt hashes. Tokens expire after `JWT_EXPIRES_IN` (default 1 hour).
+In Swagger, click **Authorize** and paste the token to try the protected endpoints.
 
 ### Search and Filtering
 
@@ -169,5 +205,7 @@ The API uses appropriate HTTP status codes:
 - `200` — Successful request.
 - `201` — Resource created.
 - `400` — Invalid request data.
+- `401` — Missing, invalid or expired token, or wrong email/password.
 - `404` — Resource or route not found.
+- `409` — Email already registered.
 - `500` — Internal server error.

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const validateMovie = require("../middleware/validateMovie");
+const authenticate = require("../middleware/authenticate");
 
 const movieController = require("../controllers/movieController");
 
@@ -63,6 +64,8 @@ router.get("/:id", movieController.getMovieById);
  *   post:
  *     summary: Create a new movie
  *     tags: [Movies]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -94,16 +97,20 @@ router.get("/:id", movieController.getMovieById);
  *         description: Movie created successfully
  *       400:
  *         description: Invalid movie data
+ *       401:
+ *         description: Missing or invalid token
  *       500:
  *         description: Server error
  */
-router.post("/", validateMovie, movieController.createMovie);
+router.post("/", authenticate, validateMovie, movieController.createMovie);
 /**
  * @swagger
  * /api/movies/{id}:
  *   put:
  *     summary: Update an existing movie
  *     tags: [Movies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -142,18 +149,22 @@ router.post("/", validateMovie, movieController.createMovie);
  *         description: Movie updated successfully
  *       400:
  *         description: Invalid movie data
+ *       401:
+ *         description: Missing or invalid token
  *       404:
  *         description: Movie not found
  *       500:
  *         description: Server error
  */
-router.put("/:id", validateMovie, movieController.updateMovie);
+router.put("/:id", authenticate, validateMovie, movieController.updateMovie);
 /**
  * @swagger
  * /api/movies/{id}:
  *   delete:
  *     summary: Delete a movie
  *     tags: [Movies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -164,11 +175,13 @@ router.put("/:id", validateMovie, movieController.updateMovie);
  *     responses:
  *       200:
  *         description: Movie deleted successfully
+ *       401:
+ *         description: Missing or invalid token
  *       404:
  *         description: Movie not found
  *       500:
  *         description: Server error
  */
-router.delete("/:id", movieController.deleteMovie);
+router.delete("/:id", authenticate, movieController.deleteMovie);
 
 module.exports = router;

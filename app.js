@@ -1,5 +1,6 @@
 const express = require("express");
 const movieRoutes = require("./routes/movieRoutes");
+const authRoutes = require("./routes/authRoutes");
 const app = express();
 const logRequest = require("./middleware/logger");
 app.use(logRequest);
@@ -8,6 +9,7 @@ const swaggerSpec = require("./config/swagger");
 
 app.use(express.urlencoded({extended:true}))
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 app.use("/api/movies", movieRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
